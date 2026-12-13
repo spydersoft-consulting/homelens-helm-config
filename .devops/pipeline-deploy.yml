@@ -1,0 +1,39 @@
+# The app's pipeline writes environments/test/images.yaml; this renders the manifests and commits them for Argo CD.
+resources:
+  repositories:
+    - repository: ops_nonprod_cluster
+      type: github
+      endpoint: spydersoft-gh
+      name: spydersoft-consulting/ops-nonprod-cluster
+    - repository: templates
+      type: github
+      endpoint: spydersoft-gh
+      name: spydersoft-consulting/azure-devops-templates
+
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - apps/*
+      - environments/*
+
+pr: none
+
+stages:
+  - template: stages/stages-generate-commit-manifests/v1.yml@templates
+    parameters:
+      environmentName: test
+      helmfileDirectory: ./
+      argoRepoName: ops_nonprod_cluster
+      argoBaseDir: apps/homelens
+      helmfileVersion: "1.1.5"
+      vmImage: ubuntu-latest
+      pregenerateSteps:
+        - task: Docker@2
+          displayName: Log in to the container registry (for the chart)
+          inputs:
+            command: login
+            containerRegistry: github-spydersoft-docker

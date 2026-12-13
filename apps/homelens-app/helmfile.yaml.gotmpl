@@ -1,0 +1,12 @@
+releases:
+  # The chart is published by the homelens repository and versioned with the image (environments/<env>/images.yaml).
+  - name: homelens-app
+    chart: oci://ghcr.io/spydersoft-consulting/charts/homelens
+    version: "{{ .Values.imageTags.chart_version }}"
+    namespace: homelens-{{ .Environment.Name }}
+    missingFileHandler: Warn
+    values:
+    - config/values.yaml.gotmpl
+
+apiVersions:
+- gateway.networking.k8s.io/v1/HTTPRoute

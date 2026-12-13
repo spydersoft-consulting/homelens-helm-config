@@ -1,0 +1,41 @@
+defaultPodOptions:
+  imagePullSecrets:
+    - name: cr-spydersoft-github
+
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          tag: {{ .Values.imageTags.homelens }}
+        env:
+          Database__Provider: postgres
+          Telemetry__Trace__Type: otlp
+          Telemetry__Trace__Otlp__Endpoint: "{{ .Values.alloy_otlp_endpoint }}"
+          Telemetry__Log__Type: otlp
+          Telemetry__Log__Otlp__Endpoint: "{{ .Values.alloy_otlp_endpoint }}"
+          Telemetry__Metrics__Type: otlp
+          Telemetry__Metrics__Otlp__Endpoint: "{{ .Values.alloy_otlp_endpoint }}"
+          Telemetry__ServiceName: "homelens-{{ .Values.env_name }}"
+        envFrom:
+          - secretRef:
+              name: homelens-secrets
+        resources:
+          requests:
+            cpu: 10m
+
+# Postgres holds the data here.
+persistence:
+  data:
+    enabled: false
+
+route:
+  main:
+    enabled: true
+    parentRefs:
+      - name: main
+        namespace: envoy-gateway-system
+        group: gateway.networking.k8s.io
+        kind: Gateway
+    hostnames:
+      - homelens.{{ .Values.environment_hostname }}

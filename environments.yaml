@@ -1,0 +1,5 @@
+environments:
+  test:
+    values:
+    - environments/test/values.yaml
+    - environments/test/images.yaml

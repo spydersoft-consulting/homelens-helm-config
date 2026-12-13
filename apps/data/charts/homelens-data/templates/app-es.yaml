@@ -1,0 +1,45 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: app-es
+spec:
+  refreshInterval: 1h0m0s
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  target:
+    name: homelens-secrets
+    template:
+      engineVersion: v2
+      data:
+        Database__ConnectionString: {{ `"Host=homelens-data-postgres;Database=homelens;Username={{ .db_user }};Password={{ .db_password }}"` }}
+        HOMELENS_MASTER_KEY: {{ `"{{ .master_key }}"` }}
+        # Where the household is stays out of this repository.
+        Plugins__Settings__weather__Latitude: {{ `"{{ .latitude }}"` }}
+        Plugins__Settings__weather__Longitude: {{ `"{{ .longitude }}"` }}
+        Plugins__Settings__weather__LocationName: {{ `"{{ .location_name }}"` }}
+  data:
+  - secretKey: db_user
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/postgres
+      property: user
+  - secretKey: db_password
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/postgres
+      property: password
+  - secretKey: master_key
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/app
+      property: master_key
+  - secretKey: latitude
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/app
+      property: latitude
+  - secretKey: longitude
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/app
+      property: longitude
+  - secretKey: location_name
+    remoteRef:
+      key: secrets-k8/homelens/{{ .Values.env_name }}/app
+      property: location_name

@@ -1,0 +1,49 @@
+controllers:
+  postgres:
+    type: deployment
+    forceRename: "{{ .Release.Name }}-postgres"
+    replicas: 1
+    revisionHistoryLimit: 1
+    strategy: Recreate
+    pod:
+      annotations:
+        linkerd.io/inject: disabled
+    containers:
+      main:
+        image:
+          repository: postgres
+          pullPolicy: IfNotPresent
+          tag: "17"
+        envFrom:
+          - secretRef:
+              name: postgres-secrets
+        env:
+          - name: POSTGRES_DB
+            value: homelens
+          # A subdirectory, so initdb does not trip over files the volume already has.
+          - name: PGDATA
+            value: /var/lib/postgresql/data/pgdata
+
+service:
+  postgres:
+    controller: postgres
+    forceRename: "{{ .Release.Name }}-postgres"
+    type: ClusterIP
+    ports:
+      postgres:
+        port: 5432
+
+persistence:
+  postgres-data:
+    enabled: true
+    type: persistentVolumeClaim
+    storageClass: nfs-client
+    accessMode: ReadWriteMany
+    size: 5Gi
+    retain: true
+    advancedMounts:
+      postgres:
+        main:
+          - path: /var/lib/postgresql/data
+
+env_name: test

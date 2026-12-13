@@ -1,0 +1,8 @@
+releases:
+  # Postgres and the Vault-backed secrets. The application is the homelens-app release.
+  - name: homelens-data
+    chart: ./charts/{{`{{ .Release.Name }}`}}
+    namespace: homelens-{{`{{ .Environment.Name }}`}}
+    missingFileHandler: Warn
+    values:
+    - config/values.yaml.gotmpl
