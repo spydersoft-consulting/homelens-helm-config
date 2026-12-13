@@ -10,6 +10,8 @@ controllers:
           tag: {{ .Values.imageTags.homelens }}
         env:
           Database__Provider: postgres
+          Admin__Oidc__Authority: "{{ .Values.identity_authority }}"
+          Admin__Oidc__Scopes: roles
           Telemetry__Trace__Type: otlp
           Telemetry__Trace__Otlp__Endpoint: "{{ .Values.alloy_otlp_endpoint }}"
           Telemetry__Log__Type: otlp

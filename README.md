@@ -18,6 +18,7 @@ Under `secrets-k8/homelens/test/`. Every property must exist, or the secret is n
 | --- | --- |
 | `postgres` | `user`, `password` |
 | `app` | `master_key` (32 random bytes in base64), `latitude`, `longitude`, `location_name` |
+| `auth` | `client_id`, `client_secret` of the identity client in `ops-automation/terraform/identity/homelens.tf` |
 
 ## Render locally
 
