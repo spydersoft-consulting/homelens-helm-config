@@ -26,10 +26,10 @@ controllers:
           requests:
             cpu: 10m
 
-# Postgres holds the data here.
+# Postgres holds the data here; this volume keeps the plugins added from the browser.
 persistence:
   data:
-    enabled: false
+    storageClass: nfs-client
 
 route:
   main:
